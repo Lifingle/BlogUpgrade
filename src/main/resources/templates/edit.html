@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="edit-blog-id" th:if="${editBlogId != null}" th:content="${editBlogId}">
+    <title th:text="${editBlogId != null} ? '// EDIT_STREAM :: 极简艺述' : '// NEW_STREAM :: 极简艺述'">极简艺述</title>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0f; --surface: #111122;
+            --cyan: #00f0ff; --magenta: #d600ff; --pink: #ff2d95;
+            --green: #00ff88; --red: #ff0044; --text: #c8c8d0; --dim: #555566;
+            --glow-cyan: 0 0 10px rgba(0,240,255,.5), 0 0 30px rgba(0,240,255,.15);
+            --glow-magenta: 0 0 10px rgba(214,0,255,.5), 0 0 30px rgba(214,0,255,.15);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: var(--bg); font-family: 'Rajdhani', sans-serif;
+            color: var(--text); min-height: 100vh; overflow-x: hidden;
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: #3a3a4a; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--cyan); }
+
+        .grid-bg {
+            position: fixed; inset: 0; z-index: 0; pointer-events: none;
+            background-image:
+                linear-gradient(rgba(0,240,255,.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,240,255,.025) 1px, transparent 1px);
+            background-size: 50px 50px;
+        }
+        .scanline {
+            position: fixed; inset: 0; z-index: 0; pointer-events: none;
+            background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,.08) 2px, rgba(0,0,0,.08) 4px);
+        }
+        .neon-circle {
+            position: fixed; border-radius: 50%; filter: blur(120px); z-index: 0; pointer-events: none;
+        }
+        .nc1 { width: 500px; height: 500px; background: rgba(0,240,255,.04); top: -250px; right: -200px; }
+        .nc2 { width: 400px; height: 400px; background: rgba(214,0,255,.03); bottom: -200px; left: -150px; }
+
+        .container { width: 90%; max-width: 900px; margin: 0 auto; position: relative; z-index: 1; }
+
+        /* ── Navbar ── */
+        .navbar {
+            position: sticky; top: 0; z-index: 100;
+            background: rgba(10,10,20,.88); backdrop-filter: blur(24px);
+            border-bottom: 1px solid rgba(0,240,255,.15);
+        }
+        .navbar::after {
+            content: ''; position: absolute; bottom: -1px; left: 0; right: 0; height: 1px;
+            background: linear-gradient(90deg, transparent, var(--cyan), var(--magenta), transparent);
+            opacity: .4;
+        }
+        .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+        .logo {
+            font-family: 'Orbitron', monospace; font-size: 20px; font-weight: 700;
+            color: var(--cyan); text-decoration: none; letter-spacing: 3px;
+            text-shadow: 0 0 10px rgba(0,240,255,.3);
+        }
+        .logo span { color: var(--magenta); text-shadow: 0 0 10px rgba(214,0,255,.3); }
+        .nav-right { display: flex; align-items: center; gap: 14px; }
+        .btn-neon {
+            padding: 7px 18px; border: 1px solid var(--cyan); border-radius: 3px;
+            color: var(--cyan); text-decoration: none; font-family: 'Orbitron', monospace;
+            font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+            transition: all .3s; background: transparent; cursor: pointer;
+        }
+        .btn-neon:hover { background: rgba(0,240,255,.1); box-shadow: var(--glow-cyan); }
+        .btn-neon-magenta { border-color: var(--magenta); color: var(--magenta); }
+        .btn-neon-magenta:hover { background: rgba(214,0,255,.1); box-shadow: var(--glow-magenta); }
+        .avatar-wrap { position: relative; cursor: pointer; }
+        .avatar-wrap img {
+            width: 38px; height: 38px; border-radius: 50%;
+            border: 2px solid var(--cyan); object-fit: cover;
+            box-shadow: 0 0 8px rgba(0,240,255,.2);
+        }
+        .avatar-dd {
+            position: absolute; right: 0; top: 50px; width: 210px;
+            background: rgba(12,12,22,.96); border: 1px solid rgba(0,240,255,.2);
+            border-radius: 8px; padding: 16px; opacity: 0; visibility: hidden;
+            transform: translateY(8px); transition: all .25s ease;
+            box-shadow: 0 8px 40px rgba(0,0,0,.7); backdrop-filter: blur(12px);
+        }
+        .avatar-wrap:hover .avatar-dd { opacity: 1; visibility: visible; transform: translateY(0); }
+        .avatar-dd img { width: 54px; height: 54px; border-radius: 50%; border: 2px solid var(--magenta); margin-bottom: 8px; }
+        .avatar-dd .uname { font-weight: 600; color: #e8e8f0; font-size: 15px; }
+        .avatar-dd .umail { font-size: 12px; color: var(--dim); margin-bottom: 10px; }
+        .avatar-dd a {
+            display: block; padding: 6px 0; color: var(--text); text-decoration: none;
+            font-size: 13px; transition: color .2s; border-top: 1px solid rgba(255,255,255,.04);
+        }
+        .avatar-dd a:hover { color: var(--cyan); }
+        .avatar-dd a.logout-link { color: var(--red); }
+
+        /* ── Editor ── */
+        .edit-wrap {
+            background: var(--surface); border: 1px solid rgba(255,255,255,.06);
+            border-radius: 12px; padding: 36px; margin: 32px 0;
+            box-shadow: 0 4px 30px rgba(0,0,0,.3);
+        }
+        .page-title {
+            font-family: 'Orbitron', monospace; font-size: 22px;
+            color: var(--cyan); letter-spacing: 2px; margin-bottom: 24px;
+            text-shadow: 0 0 8px rgba(0,240,255,.15);
+        }
+        .msg-err {
+            padding: 10px 16px; border: 1px solid var(--red); border-radius: 4px;
+            color: var(--red); background: rgba(255,0,68,.08); margin-bottom: 16px; font-size: 14px;
+        }
+        .form-group { margin-bottom: 22px; }
+        .form-group label {
+            display: block; font-family: 'Orbitron', monospace; font-size: 11px;
+            letter-spacing: 1px; color: var(--magenta); margin-bottom: 6px;
+        }
+        .form-group input, .form-group textarea {
+            width: 100%; padding: 12px 16px; background: #0a0a15; border: 1px solid var(--dim);
+            color: #e8e8f0; font-family: 'Rajdhani', sans-serif; font-size: 15px;
+            border-radius: 6px; outline: none; transition: all .3s;
+        }
+        .form-group input:focus, .form-group textarea:focus {
+            border-color: var(--cyan); box-shadow: 0 0 8px rgba(0,240,255,.2), inset 0 0 8px rgba(0,240,255,.03);
+        }
+        .form-group textarea { min-height: 400px; resize: vertical; line-height: 1.7; }
+        .form-group input::placeholder, .form-group textarea::placeholder { color: #444; }
+
+        /* ═══════════════════════════════════════
+           IMAGE UPLOAD ZONE
+           ═══════════════════════════════════════ */
+        .image-upload-wrapper {
+            border: 1px solid var(--dim);
+            border-radius: 8px;
+            padding: 16px;
+            background: #0a0a15;
+            transition: border-color .3s;
+        }
+        .image-upload-wrapper:focus-within {
+            border-color: var(--cyan);
+            box-shadow: 0 0 8px rgba(0,240,255,.15);
+        }
+
+        /* Drop zone */
+        .drop-zone {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100px;
+            border: 2px dashed rgba(255,255,255,.08);
+            border-radius: 6px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all .3s;
+            background: rgba(0,0,0,.2);
+        }
+        .drop-zone:hover,
+        .drop-zone.drag-over {
+            border-color: var(--cyan);
+            background: rgba(0,240,255,.04);
+            box-shadow: inset 0 0 20px rgba(0,240,255,.05);
+        }
+        .drop-zone.drag-over {
+            border-color: var(--green);
+            background: rgba(0,255,136,.04);
+        }
+        .drop-zone .add-icon {
+            font-size: 36px;
+            color: var(--dim);
+            line-height: 1;
+            transition: all .3s;
+        }
+        .drop-zone:hover .add-icon {
+            color: var(--cyan);
+            text-shadow: 0 0 10px rgba(0,240,255,.3);
+        }
+        .drop-zone .drop-hint {
+            font-size: 12px;
+            color: var(--dim);
+            margin-top: 6px;
+            font-family: 'Rajdhani', sans-serif;
+        }
+        .drop-zone .drop-hint i {
+            color: var(--cyan);
+            margin: 0 4px;
+        }
+        .drop-zone input[type="file"] {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        /* Upload progress bar */
+        .upload-progress {
+            display: none;
+            width: 100%;
+            margin-top: 12px;
+        }
+        .upload-progress.active { display: block; }
+        .upload-progress .progress-bar {
+            width: 100%; height: 4px;
+            background: var(--dim);
+            border-radius: 2px;
+            overflow: hidden;
+            position: relative;
+        }
+        .upload-progress .progress-bar .fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--cyan), var(--magenta));
+            border-radius: 2px;
+            transition: width .3s;
+        }
+        .upload-progress .progress-text {
+            font-size: 11px;
+            color: var(--dim);
+            margin-top: 4px;
+            font-family: 'Orbitron', monospace;
+        }
+
+        /* Image preview grid */
+        .image-preview-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 14px;
+            min-height: 0;
+        }
+        .image-preview-grid:empty {
+            display: none;
+        }
+        .image-preview-item {
+            position: relative;
+            width: 120px;
+            height: 90px;
+            border-radius: 6px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,.06);
+            transition: all .3s;
+            animation: fade-slide-in .35s ease;
+        }
+        .image-preview-item:hover {
+            border-color: var(--cyan);
+            box-shadow: 0 0 10px rgba(0,240,255,.15);
+        }
+        @keyframes fade-slide-in {
+            0% { opacity: 0; transform: translateY(8px) scale(.95); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .image-preview-item img {
+            width: 100%; height: 100%; object-fit: cover;
+        }
+        .image-preview-item .remove-btn {
+            position: absolute;
+            top: 4px; right: 4px;
+            width: 22px; height: 22px;
+            border-radius: 50%;
+            border: 1px solid var(--red);
+            background: rgba(0,0,0,.7);
+            color: var(--red);
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all .2s;
+            opacity: 0;
+        }
+        .image-preview-item:hover .remove-btn {
+            opacity: 1;
+        }
+        .image-preview-item .remove-btn:hover {
+            background: var(--red);
+            color: #fff;
+            box-shadow: 0 0 8px var(--red);
+        }
+        .image-preview-item .file-status {
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            padding: 3px 6px;
+            background: rgba(0,0,0,.7);
+            font-size: 9px;
+            color: var(--green);
+            font-family: 'Orbitron', monospace;
+            text-align: center;
+            letter-spacing: 1px;
+        }
+
+        /* ── Buttons row ── */
+        .btn-row { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+        .btn-ghost {
+            padding: 8px 20px; border: 1px solid var(--dim); border-radius: 4px;
+            color: var(--dim); text-decoration: none; font-family: 'Orbitron', monospace;
+            font-size: 11px; letter-spacing: 1px; transition: all .3s;
+        }
+        .btn-ghost:hover { border-color: var(--cyan); color: var(--cyan); }
+        .btn-submit {
+            padding: 10px 28px; border: 1px solid var(--green); border-radius: 4px;
+            color: var(--green); background: transparent; font-family: 'Orbitron', monospace;
+            font-size: 12px; letter-spacing: 2px; cursor: pointer; transition: all .3s;
+        }
+        .btn-submit:hover { background: rgba(0,255,136,.1); box-shadow: 0 0 10px rgba(0,255,136,.4); }
+        .hint { font-size: 12px; color: var(--dim); margin-top: 8px; }
+
+        /* ── Footer ── */
+        .footer {
+            border-top: 1px solid rgba(0,240,255,.06); text-align: center;
+            padding: 28px 0; color: var(--dim); font-size: 13px;
+            position: relative;
+        }
+        .footer::before {
+            content: ''; position: absolute; top: -1px; left: 20%; right: 20%;
+            height: 1px; background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+            opacity: .3;
+        }
+
+        @media (max-width: 768px) {
+            .edit-wrap { padding: 20px; }
+            .image-preview-item { width: 90px; height: 68px; }
+            .drop-zone .add-icon { font-size: 28px; }
+        }
+        @media (max-width: 480px) {
+            .image-preview-item { width: 76px; height: 58px; }
+            .btn-submit { width: 100%; justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+<div class="grid-bg"></div>
+<div class="scanline"></div>
+<div class="neon-circle nc1"></div>
+<div class="neon-circle nc2"></div>
+
+<nav class="navbar">
+    <div class="container nav-inner">
+        <a class="logo" th:href="@{/blog/index}">NEON<span>_BLOG</span></a>
+        <div class="nav-right">
+            <a class="btn-neon" th:href="@{/blog/index}"><i class="fa fa-home"></i> HOME</a>
+            <a class="btn-neon btn-neon-magenta" th:href="@{/index/myblog}"><i class="fa fa-book"></i> MY_BLOG</a>
+            <div class="avatar-wrap">
+                <img th:src="${session.user.images}" src="https://picsum.photos/40/40" alt="avatar">
+                <div class="avatar-dd">
+                    <img th:src="${session.user.images}" src="https://picsum.photos/80/80" alt="avatar">
+                    <p class="uname" th:text="${session.user.name}">User</p>
+                    <p class="umail" th:text="${session.user.email != null ? session.user.email : '未设置'}">email</p>
+                    <a th:href="@{/index/information}"><i class="fa fa-cog"></i> 个人信息</a>
+                    <a th:href="@{/index/resetpass}"><i class="fa fa-key"></i> 修改密码</a>
+                    <a class="logout-link" th:href="@{/blog/logout}"><i class="fa fa-power-off"></i> DISCONNECT</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<main class="container">
+    <div class="edit-wrap">
+        <h2 class="page-title" th:text="${editBlogId != null} ? '&#9654; EDIT_STREAM' : '&#9654; NEW_STREAM'">
+            NEW_STREAM
+        </h2>
+
+        <div class="msg-err" th:if="${msg != null}" th:text="${msg}"></div>
+
+        <form th:action="${editBlogId != null} ? @{/index/update-blog} : @{/index/publish}"
+              method="post" id="blogForm">
+            <input type="hidden" name="blogId" th:if="${editBlogId != null}" th:value="${editBlogId}">
+
+            <!-- Hidden input stores comma-separated image URLs -->
+            <input type="hidden" name="blogImages" id="blogImages"
+                   th:value="${blogImages}" value="">
+
+            <div class="form-group">
+                <label>&#9654; TITLE</label>
+                <input type="text" name="blogTitle" placeholder="输入文章标题..." required
+                       th:value="${blogTitle}">
+            </div>
+            <div class="form-group">
+                <label>&#9654; TAGS</label>
+                <input type="text" name="blogTags" placeholder="例: 技术,原创,干货" required
+                       th:value="${blogTags}">
+            </div>
+            <div class="form-group">
+                <label>&#9654; CONTENT (HTML)</label>
+                <textarea name="blogContent" placeholder="在此撰写正文 (支持HTML)..." required
+                >[[${blogContent}]]</textarea>
+            </div>
+
+            <!-- ════════════════════════════════
+                 IMAGE UPLOAD SECTION
+                 ════════════════════════════════ -->
+            <div class="form-group">
+                <label>&#9654; IMAGES</label>
+                <div class="image-upload-wrapper">
+                    <!-- Drop zone / click-to-upload -->
+                    <div class="drop-zone" id="dropZone">
+                        <input type="file" id="fileInput" accept="image/jpeg,image/png,image/gif,image/webp" multiple>
+                        <div class="add-icon">+</div>
+                        <div class="drop-hint">
+                            拖拽图片到此处 &nbsp;<i class="fa fa-arrows"></i>&nbsp; 或点击上传
+                        </div>
+                    </div>
+
+                    <!-- Upload progress -->
+                    <div class="upload-progress" id="uploadProgress">
+                        <div class="progress-bar">
+                            <div class="fill" id="progressFill"></div>
+                        </div>
+                        <div class="progress-text" id="progressText">UPLOADING...</div>
+                    </div>
+
+                    <!-- Thumbnail previews -->
+                    <div class="image-preview-grid" id="imagePreviewGrid"></div>
+                </div>
+                <div class="hint">
+                    <i class="fa fa-info-circle"></i> 支持 JPG / PNG / GIF / WebP，单张 ≤10MB，拖拽或点击「+」上传
+                </div>
+            </div>
+
+            <div class="btn-row">
+                <button type="submit" th:if="${editBlogId == null}" class="btn-submit">
+                    <i class="fa fa-send"></i> PUBLISH
+                </button>
+                <button type="submit" th:if="${editBlogId != null}" class="btn-submit">
+                    <i class="fa fa-save"></i> SAVE
+                </button>
+                <a th:if="${editBlogId != null}" class="btn-ghost"
+                   th:href="@{/index/blog/detail(id=${editBlogId})}">
+                    <i class="fa fa-times"></i> CANCEL
+                </a>
+                <span class="hint" th:if="${editBlogId == null}">
+                    发布后在「MY_BLOG」查看全文
+                </span>
+                <span class="hint" th:if="${editBlogId != null}">
+                    保存后在详情页查看
+                </span>
+            </div>
+        </form>
+    </div>
+</main>
+
+<footer class="footer">
+    <div class="container">
+        <p>&copy; 2026 NEON_BLOG // 数据永不眠，思想永流传</p>
+    </div>
+</footer>
+
+<script src="/js/session-timeout.js"></script>
+<script>
+(function() {
+    'use strict';
+
+    /* ── Elements ── */
+    var hiddenInput  = document.getElementById('blogImages');
+    var fileInput    = document.getElementById('fileInput');
+    var dropZone     = document.getElementById('dropZone');
+    var previewGrid  = document.getElementById('imagePreviewGrid');
+    var progressBar  = document.getElementById('uploadProgress');
+    var progressFill = document.getElementById('progressFill');
+    var progressText = document.getElementById('progressText');
+    var form         = document.getElementById('blogForm');
+
+    /* ── State ── */
+    var imageUrls = [];  // ordered list of { url, name? }
+
+    /* ── Init: load existing images (edit mode) ── */
+    function initExistingImages() {
+        var raw = hiddenInput.value;
+        if (!raw) return;
+        var parts = raw.split(',').map(function(s) { return s.trim(); }).filter(function(s) { return s; });
+        parts.forEach(function(url) {
+            imageUrls.push({ url: url });
+            addPreviewThumbnail(url);
+        });
+        syncHiddenInput();
+    }
+
+    /* ── Sync hidden input from imageUrls ── */
+    function syncHiddenInput() {
+        var urls = imageUrls.map(function(item) { return item.url; });
+        hiddenInput.value = urls.join(',');
+    }
+
+    /* ── Add a preview thumbnail ── */
+    function addPreviewThumbnail(url) {
+        var item = document.createElement('div');
+        item.className = 'image-preview-item';
+        item.setAttribute('data-url', url);
+
+        var img = document.createElement('img');
+        img.src = url;
+        img.alt = '';
+        img.onerror = function() {
+            // fallback if image fails to load
+            item.style.background = '#1a1a2e';
+            item.style.display = 'flex';
+            item.style.alignItems = 'center';
+            item.style.justifyContent = 'center';
+            img.style.display = 'none';
+            var fallback = document.createElement('span');
+            fallback.style.cssText = 'color:var(--red);font-size:20px;';
+            fallback.textContent = '⚠';
+            item.appendChild(fallback);
+        };
+
+        var removeBtn = document.createElement('button');
+        removeBtn.className = 'remove-btn';
+        removeBtn.type = 'button';
+        removeBtn.innerHTML = '&times;';
+        removeBtn.setAttribute('title', '移除图片');
+        removeBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            removeImage(url);
+        });
+
+        var status = document.createElement('div');
+        status.className = 'file-status';
+        status.textContent = '// SYNCED';
+
+        item.appendChild(img);
+        item.appendChild(removeBtn);
+        item.appendChild(status);
+        previewGrid.appendChild(item);
+    }
+
+    /* ── Remove an image by URL ── */
+    function removeImage(url) {
+        // Remove from array
+        imageUrls = imageUrls.filter(function(item) { return item.url !== url; });
+        // Remove from DOM
+        var items = previewGrid.querySelectorAll('.image-preview-item');
+        for (var i = 0; i < items.length; i++) {
+            if (items[i].getAttribute('data-url') === url) {
+                items[i].remove();
+                break;
+            }
+        }
+        syncHiddenInput();
+    }
+
+    /* ── Upload file via fetch ── */
+    function uploadFile(file) {
+        var formData = new FormData();
+        formData.append('file', file);
+
+        // Show progress
+        progressBar.classList.add('active');
+        progressFill.style.width = '0%';
+        progressText.textContent = 'UPLOADING ' + file.name + '...';
+
+        var xhr = new XMLHttpRequest();
+
+        xhr.upload.addEventListener('progress', function(e) {
+            if (e.lengthComputable) {
+                var pct = Math.round((e.loaded / e.total) * 100);
+                progressFill.style.width = pct + '%';
+            }
+        });
+
+        xhr.addEventListener('load', function() {
+            if (xhr.status >= 200 && xhr.status < 300) {
+                try {
+                    var resp = JSON.parse(xhr.responseText);
+                    if (resp.code === 200 && resp.data && resp.data.url) {
+                        var url = resp.data.url;
+                        imageUrls.push({ url: url });
+                        addPreviewThumbnail(url);
+                        syncHiddenInput();
+                        progressText.textContent = 'OK :: ' + file.name;
+
+                        // Brief green flash then hide
+                        progressFill.style.width = '100%';
+                        progressFill.style.background = 'var(--green)';
+                        setTimeout(function() {
+                            progressBar.classList.remove('active');
+                            progressFill.style.background = 'linear-gradient(90deg, var(--cyan), var(--magenta))';
+                        }, 800);
+                    } else {
+                        progressText.textContent = 'ERR :: ' + (resp.msg || '上传失败');
+                        progressFill.style.background = 'var(--red)';
+                        setTimeout(function() {
+                            progressBar.classList.remove('active');
+                            progressFill.style.background = 'linear-gradient(90deg, var(--cyan), var(--magenta))';
+                        }, 2000);
+                    }
+                } catch (err) {
+                    progressText.textContent = 'ERR :: 解析响应失败';
+                    progressFill.style.background = 'var(--red)';
+                    setTimeout(function() {
+                        progressBar.classList.remove('active');
+                        progressFill.style.background = 'linear-gradient(90deg, var(--cyan), var(--magenta))';
+                    }, 2000);
+                }
+            } else {
+                progressText.textContent = 'ERR :: HTTP ' + xhr.status;
+                progressFill.style.background = 'var(--red)';
+                setTimeout(function() {
+                    progressBar.classList.remove('active');
+                    progressFill.style.background = 'linear-gradient(90deg, var(--cyan), var(--magenta))';
+                }, 2000);
+            }
+        });
+
+        xhr.addEventListener('error', function() {
+            progressText.textContent = 'ERR :: 网络错误';
+            progressFill.style.background = 'var(--red)';
+            setTimeout(function() {
+                progressBar.classList.remove('active');
+                progressFill.style.background = 'linear-gradient(90deg, var(--cyan), var(--magenta))';
+            }, 2000);
+        });
+
+        xhr.open('POST', '/index/upload-blog-image', true);
+        xhr.send(formData);
+    }
+
+    /* ── Handle file selection ── */
+    function handleFiles(files) {
+        for (var i = 0; i < files.length; i++) {
+            var file = files[i];
+            // Client-side type check
+            var allowed = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+            if (allowed.indexOf(file.type) === -1) {
+                progressText.textContent = 'SKIP :: ' + file.name + ' (不支持的类型)';
+                progressBar.classList.add('active');
+                progressFill.style.background = 'var(--orange, #ff6600)';
+                setTimeout(function() {
+                    progressBar.classList.remove('active');
+                    progressFill.style.background = 'linear-gradient(90deg, var(--cyan), var(--magenta))';
+                }, 2000);
+                continue;
+            }
+            if (file.size > 10 * 1024 * 1024) {
+                progressText.textContent = 'SKIP :: ' + file.name + ' (超过10MB)';
+                progressBar.classList.add('active');
+                progressFill.style.background = 'var(--orange, #ff6600)';
+                setTimeout(function() {
+                    progressBar.classList.remove('active');
+                    progressFill.style.background = 'linear-gradient(90deg, var(--cyan), var(--magenta))';
+                }, 2000);
+                continue;
+            }
+            uploadFile(file);
+        }
+        // Reset input so the same file can be re-selected
+        fileInput.value = '';
+    }
+
+    /* ── Click-to-upload (via hidden input change) ── */
+    fileInput.addEventListener('change', function() {
+        if (this.files && this.files.length > 0) {
+            handleFiles(this.files);
+        }
+    });
+
+    /* ── Drag-and-drop ── */
+    dropZone.addEventListener('dragover', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        dropZone.classList.add('drag-over');
+    });
+    dropZone.addEventListener('dragleave', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        dropZone.classList.remove('drag-over');
+    });
+    dropZone.addEventListener('drop', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        dropZone.classList.remove('drag-over');
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+            handleFiles(e.dataTransfer.files);
+        }
+    });
+
+    /* ── Click on drop zone triggers file picker ── */
+    // 注意：<input type="file"> 已通过 CSS position:absolute;inset:0 覆盖整个
+    // drop-zone 区域，浏览器原生点击它就会弹出文件选择框，无需再手动 fileInput.click()，
+    // 否则会造成二次弹出 bug（选一次后又再弹一次）。
+
+    /* ── Prevent ENTER in textarea from submitting ── */
+    var textarea = document.querySelector('textarea[name="blogContent"]');
+    if (textarea) {
+        textarea.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+                form.submit();
+            }
+        });
+    }
+
+    /* ── Init ── */
+    initExistingImages();
+})();
+</script>
+<script src="/js/chat-widget.js"></script>
+</body>
+</html>

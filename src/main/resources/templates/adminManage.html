@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>// USER_MGR :: 极简艺述</title>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root{--bg:#0a0a0f;--surface:#111122;--cyan:#00f0ff;--magenta:#d600ff;--pink:#ff2d95;--yellow:#ffe600;--green:#00ff88;--red:#ff0044;--text:#c8c8d0;--dim:#555566;}
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{background:var(--bg);font-family:'Rajdhani',sans-serif;color:var(--text);min-height:100vh;overflow-x:hidden;}
+        .grid-bg{position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(rgba(255,230,0,.02) 1px,transparent 1px),linear-gradient(90deg,rgba(255,230,0,.02) 1px,transparent 1px);background-size:50px 50px;}
+        .scanline{position:fixed;inset:0;z-index:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.1) 2px,rgba(0,0,0,.1) 4px);}
+        .container{width:90%;max-width:1100px;margin:0 auto;position:relative;z-index:1;}
+        .navbar{position:sticky;top:0;z-index:100;background:rgba(10,10,20,.85);backdrop-filter:blur(20px);border-bottom:2px solid rgba(255,230,0,.2);}
+        .nav-inner{display:flex;align-items:center;justify-content:space-between;height:64px;}
+        .logo{font-family:'Orbitron',monospace;font-size:20px;font-weight:700;color:var(--yellow);text-decoration:none;letter-spacing:3px;}
+        .logo span{color:var(--pink);}
+        .nav-right{display:flex;align-items:center;gap:18px;}
+        .btn-neon{padding:8px 20px;border:1px solid var(--yellow);border-radius:4px;color:var(--yellow);text-decoration:none;font-family:'Orbitron',monospace;font-size:11px;letter-spacing:2px;transition:all .3s;background:transparent;}
+        .btn-neon:hover{background:rgba(255,230,0,.1);box-shadow:0 0 10px rgba(255,230,0,.5);}
+
+        .page-wrap{background:var(--surface);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:36px;margin:32px 0;}
+        .page-title{font-family:'Orbitron',monospace;font-size:22px;color:var(--yellow);letter-spacing:2px;margin-bottom:20px;}
+        .info-msg{font-size:15px;color:var(--dim);line-height:1.8;}
+        .info-msg a{color:var(--cyan);text-decoration:none;transition:color .2s;}
+        .info-msg a:hover{color:#fff;}
+        .footer{border-top:1px solid rgba(255,230,0,.1);text-align:center;padding:28px 0;color:var(--dim);font-size:13px;margin-top:40px;}
+    </style>
+</head>
+<body>
+<div class="grid-bg"></div>
+<div class="scanline"></div>
+<nav class="navbar">
+    <div class="container nav-inner">
+        <a class="logo" th:href="@{/blog/index}">ROOT<span>_PANEL</span></a>
+        <div class="nav-right">
+            <a class="btn-neon" th:href="@{/blog/index}"><i class="fa fa-home"></i> HOME</a>
+            <a class="btn-neon" th:href="@{/blog/logout}"><i class="fa fa-power-off"></i> DISCONNECT</a>
+        </div>
+    </div>
+</nav>
+<main class="container">
+    <div class="page-wrap">
+        <h2 class="page-title">&#9654; USER_MANAGEMENT</h2>
+        <p class="info-msg">
+            [ADMIN_MODULE] :: 用户管理模块。
+            此功能需要后端配合实现用户列表查询、禁用/启用等操作。
+            请通过后端 <a th:href="@{/select}">/select</a> 接口获取用户数据。
+        </p>
+    </div>
+</main>
+<footer class="footer"><div class="container"><p>&copy; 2026 NEON_BLOG // ROOT_ACCESS</p></div></footer>
+<script src="/js/session-timeout.js"></script>
+<script src="/js/chat-widget.js"></script>
+</body>
+</html>

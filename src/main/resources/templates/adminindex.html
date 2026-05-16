@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>// ROOT_PANEL :: 极简艺述</title>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root{--bg:#0a0a0f;--surface:#111122;--cyan:#00f0ff;--magenta:#d600ff;--pink:#ff2d95;--yellow:#ffe600;--green:#00ff88;--red:#ff0044;--text:#c8c8d0;--dim:#555566;--glow-cyan:0 0 10px rgba(0,240,255,.5),0 0 30px rgba(0,240,255,.15);}
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{background:var(--bg);font-family:'Rajdhani',sans-serif;color:var(--text);min-height:100vh;overflow-x:hidden;}
+        .grid-bg{position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(rgba(255,230,0,.02) 1px,transparent 1px),linear-gradient(90deg,rgba(255,230,0,.02) 1px,transparent 1px);background-size:50px 50px;}
+        .scanline{position:fixed;inset:0;z-index:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.1) 2px,rgba(0,0,0,.1) 4px);}
+        .container{width:90%;max-width:1100px;margin:0 auto;position:relative;z-index:1;}
+        .navbar{position:sticky;top:0;z-index:100;background:rgba(10,10,20,.85);backdrop-filter:blur(20px);border-bottom:2px solid rgba(255,230,0,.2);box-shadow:0 2px 20px rgba(255,230,0,.08);}
+        .nav-inner{display:flex;align-items:center;justify-content:space-between;height:64px;}
+        .logo{font-family:'Orbitron',monospace;font-size:20px;font-weight:700;color:var(--yellow);text-decoration:none;letter-spacing:3px;}
+        .logo span{color:var(--pink);}
+        .nav-right{display:flex;align-items:center;gap:18px;}
+        .btn-neon{padding:8px 20px;border:1px solid var(--yellow);border-radius:4px;color:var(--yellow);text-decoration:none;font-family:'Orbitron',monospace;font-size:11px;letter-spacing:2px;transition:all .3s;background:transparent;}
+        .btn-neon:hover{background:rgba(255,230,0,.1);box-shadow:0 0 10px rgba(255,230,0,.5);}
+        .btn-neon-danger{border-color:var(--red);color:var(--red);}
+        .btn-neon-danger:hover{background:rgba(255,0,68,.1);box-shadow:0 0 10px rgba(255,0,68,.5);}
+        .avatar-wrap{position:relative;cursor:pointer;}
+        .avatar-wrap img{width:40px;height:40px;border-radius:50%;border:2px solid var(--yellow);object-fit:cover;}
+        .avatar-dd{position:absolute;right:0;top:52px;width:200px;background:rgba(15,15,25,.95);border:1px solid rgba(255,230,0,.2);border-radius:8px;padding:14px;opacity:0;visibility:hidden;transform:translateY(8px);transition:all .25s;box-shadow:0 8px 30px rgba(0,0,0,.6);}
+        .avatar-wrap:hover .avatar-dd{opacity:1;visibility:visible;transform:translateY(0);}
+        .avatar-dd img{width:56px;height:56px;border-radius:50%;border:2px solid var(--pink);margin-bottom:8px;}
+        .avatar-dd .uname{font-weight:600;color:#fff;font-size:15px;}
+        .avatar-dd .umail{font-size:12px;color:var(--dim);margin-bottom:10px;}
+        .avatar-dd a{display:block;padding:6px 0;color:var(--text);text-decoration:none;font-size:13px;transition:color .2s;border-top:1px solid rgba(255,255,255,.05);}
+        .avatar-dd a:hover{color:var(--yellow);}
+        .avatar-dd a.logout-link{color:var(--red);}
+
+        .page-header{margin:32px 0 24px;}
+        .page-title{font-family:'Orbitron',monospace;font-size:26px;color:var(--yellow);letter-spacing:3px;}
+        .page-subtitle{font-size:14px;color:var(--dim);margin-top:6px;}
+
+        .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:32px;}
+        .stat-card{background:var(--surface);border:1px solid rgba(255,255,255,.06);border-radius:10px;padding:24px;text-align:center;}
+        .stat-card:hover{border-color:rgba(255,230,0,.2);box-shadow:0 4px 20px rgba(255,230,0,.06);}
+        .stat-val{font-family:'Orbitron',monospace;font-size:36px;color:var(--yellow);letter-spacing:2px;}
+        .stat-lbl{font-size:12px;color:var(--dim);margin-top:6px;text-transform:uppercase;letter-spacing:2px;}
+
+        .panel-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;}
+        .panel-card{background:var(--surface);border:1px solid rgba(255,255,255,.06);border-radius:10px;padding:24px;}
+        .panel-card h4{font-family:'Orbitron',monospace;font-size:14px;color:var(--cyan);letter-spacing:2px;margin-bottom:16px;}
+        .panel-card p,.panel-card li{font-size:14px;color:var(--dim);line-height:1.8;}
+        .panel-card ul{padding-left:18px;}
+        .panel-card li{list-style-type:'> ';}
+
+        .footer{border-top:1px solid rgba(255,230,255,.1);text-align:center;padding:28px 0;color:var(--dim);font-size:13px;margin-top:40px;}
+        @media(max-width:768px){.stat-grid{grid-template-columns:1fr;}.panel-grid{grid-template-columns:1fr;}}
+    </style>
+</head>
+<body>
+<div class="grid-bg"></div>
+<div class="scanline"></div>
+
+<nav class="navbar">
+    <div class="container nav-inner">
+        <a class="logo" th:href="@{/blog/index}">ROOT<span>_PANEL</span></a>
+        <div class="nav-right">
+            <a class="btn-neon" th:href="@{/blog/index}"><i class="fa fa-home"></i> HOME</a>
+            <a class="btn-neon" th:href="@{/index/myblog}"><i class="fa fa-book"></i> MY_BLOG</a>
+            <div class="avatar-wrap">
+                <img th:src="${session.user.images}" src="https://picsum.photos/40/40" alt="admin">
+                <div class="avatar-dd">
+                    <img th:src="${session.user.images}" src="https://picsum.photos/80/80" alt="admin">
+                    <p class="uname" th:text="${session.user.name}">Admin</p>
+                    <p class="umail" th:text="${session.user.email != null ? session.user.email : 'N/A'}">email</p>
+                    <a th:href="@{/index/information}"><i class="fa fa-cog"></i> 个人信息</a>
+                    <a class="logout-link" th:href="@{/blog/logout}"><i class="fa fa-power-off"></i> DISCONNECT</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<main class="container">
+    <div class="page-header">
+        <h1 class="page-title">&#9654; SYS_ADMIN_DASHBOARD</h1>
+        <p class="page-subtitle">ROOT_LEVEL_ACCESS :: 管理员控制面板</p>
+    </div>
+
+    <div class="stat-grid">
+        <div class="stat-card"><div class="stat-val">N/A</div><div class="stat-lbl">总用户数</div></div>
+        <div class="stat-card"><div class="stat-val">N/A</div><div class="stat-lbl">总文章数</div></div>
+        <div class="stat-card"><div class="stat-val">ON</div><div class="stat-lbl">系统状态</div></div>
+    </div>
+
+    <div class="panel-grid">
+        <div class="panel-card">
+            <h4>&#9654; QUICK_OPS</h4>
+            <ul>
+                <li><a class="btn-neon" th:href="@{/index/edit}" style="display:inline-block;margin:4px 0;"><i class="fa fa-plus"></i> 撰写文章</a></li>
+                <li><a class="btn-neon" th:href="@{/index/myblog}" style="display:inline-block;margin:4px 0;"><i class="fa fa-book"></i> 管理我的博客</a></li>
+                <li><a class="btn-neon" th:href="@{/index/information}" style="display:inline-block;margin:4px 0;"><i class="fa fa-user"></i> 个人资料</a></li>
+            </ul>
+        </div>
+        <div class="panel-card">
+            <h4>&#9654; SYS_LOG</h4>
+            <p>[2026-05-15 10:00] SYSTEM_BOOT :: 系统启动</p>
+            <p>[2026-05-15 10:01] AUTH_INIT :: 认证模块初始化完成</p>
+            <p>[2026-05-15 10:02] GRID_ONLINE :: 霓虹网格在线</p>
+        </div>
+    </div>
+</main>
+
+<footer class="footer"><div class="container"><p>&copy; 2026 NEON_BLOG // ROOT_ACCESS // 数据永不眠</p></div></footer>
+<script src="/js/session-timeout.js"></script>
+<script src="/js/chat-widget.js"></script>
+</body>
+</html>

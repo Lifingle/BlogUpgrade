@@ -1,0 +1,1 @@
+-- 完整建库与建表 DDL 已从本文件迁至项目根目录：blog_db_full_schema.sql

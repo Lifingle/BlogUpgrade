@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.blog.mapper.UserMapper">
+
+    <select id="findAll" resultType="com.blog.entity.User">
+        SELECT id,name,sex,phone,address,hobby,images,role,create_time,update_time
+        FROM user
+    </select>
+    <!-- 根据用户名查询用户 -->
+    <select id="selectByUsername" parameterType="String" resultType="com.blog.entity.User">
+        select id, name, pwd, email, phone, images, sex, address, hobby from user where name = #{name}
+    </select>
+
+    <select id="selectByEmail" resultType="com.blog.entity.User">
+        select id, name, pwd ,email ,phone from user where email = #{email}
+    </select>
+
+    <select id="selectByPhone" resultType="com.blog.entity.User">
+        select id, name, pwd ,email ,phone from user where phone = #{phone}
+    </select>
+    <select id="selectRoleByName" resultType="java.lang.Integer">
+        select role from user where name = #{name}
+    </select>
+
+    <!-- 首页 TOP_RUNNERS：查询所有用户及其博客文章数量，按文章数降序排列 -->
+    <select id="selectUsersWithBlogCount" resultType="com.blog.entity.User">
+        SELECT u.id, u.name, u.images, u.email,
+               COUNT(b.blog_id) AS blog_count
+        FROM user u
+        LEFT JOIN blog_text b ON u.name = b.blogger_name
+        GROUP BY u.id, u.name, u.images, u.email
+        ORDER BY blog_count DESC
+        LIMIT 3
+    </select>
+
+    <!-- 根据account_id查询用户 -->
+    <select id="selectByAccountId" parameterType="String" resultType="com.blog.entity.User">
+        SELECT id, account_id, name, sex, phone, email, address, hobby, images, role, create_time, update_time
+        FROM user
+        WHERE account_id = #{accountId}
+    </select>
+</mapper>

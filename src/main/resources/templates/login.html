@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>// NEON_LOGIN :: 极简艺述</title>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0f;
+            --surface: #111122;
+            --cyan: #00f0ff;
+            --magenta: #d600ff;
+            --pink: #ff2d95;
+            --yellow: #ffe600;
+            --green: #00ff88;
+            --red: #ff0044;
+            --text: #c8c8d0;
+            --dim: #555566;
+            --glow-cyan: 0 0 10px rgba(0,240,255,0.6), 0 0 40px rgba(0,240,255,0.2);
+            --glow-magenta: 0 0 10px rgba(214,0,255,0.6), 0 0 40px rgba(214,0,255,0.2);
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        html, body { height:100%; }
+        body {
+            background: var(--bg);
+            font-family: 'Rajdhani', sans-serif;
+            color: var(--text);
+            display: flex; align-items: center; justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+        .grid-bg {
+            position: fixed; inset: 0; z-index: 0; pointer-events: none;
+            background-image:
+                linear-gradient(rgba(0,240,255,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,240,255,0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+        }
+        .scanline {
+            position: fixed; inset: 0; z-index: 0; pointer-events: none;
+            background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.15) 2px, rgba(0,0,0,0.15) 4px);
+        }
+        .neon-circle {
+            position: fixed; border-radius: 50%; filter: blur(80px); z-index: 0; pointer-events: none;
+        }
+        .nc1 { width:500px; height:500px; background:rgba(0,240,255,0.06); top:-200px; left:-100px; }
+        .nc2 { width:400px; height:400px; background:rgba(214,0,255,0.05); bottom:-150px; right:-100px; }
+        .terminal-window {
+            position: relative; z-index: 1;
+            width: 440px; max-width: 94vw;
+        }
+        .term-header {
+            background: #0d0d1a;
+            border: 1px solid var(--cyan);
+            border-bottom: none;
+            border-radius: 8px 8px 0 0;
+            padding: 10px 16px;
+            display: flex; align-items: center; gap: 8px;
+            box-shadow: var(--glow-cyan);
+        }
+        .term-dot { width:12px; height:12px; border-radius:50%; }
+        .td1 { background:#ff5f57; } .td2 { background:#ffbd2e; } .td3 { background:#28ca41; }
+        .term-title {
+            margin-left: 12px;
+            font-family: 'Orbitron', monospace;
+            font-size: 11px; color: var(--cyan);
+            letter-spacing: 2px;
+        }
+        .term-body {
+            background: rgba(10,10,20,0.92);
+            border: 1px solid var(--cyan);
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+            padding: 32px 28px;
+            box-shadow: inset 0 0 30px rgba(0,240,255,0.03);
+        }
+        .term-line {
+            font-family: 'Orbitron', monospace;
+            color: var(--green);
+            font-size: 12px; margin-bottom: 24px;
+            letter-spacing: 1px;
+        }
+        .term-line .prompt { color: var(--cyan); }
+        .term-line .cursor {
+            display: inline-block; width: 8px; height: 15px;
+            background: var(--green); animation: blink 0.8s step-end infinite; vertical-align: middle;
+        }
+        @keyframes blink { 50% { opacity: 0; } }
+        .form-group { margin-bottom: 18px; }
+        .form-group label {
+            display: block; color: var(--cyan); font-size: 11px;
+            font-family: 'Orbitron', monospace; letter-spacing: 1px; margin-bottom: 6px;
+        }
+        .form-group input {
+            width: 100%; padding: 12px 14px;
+            background: #0a0a15; border: 1px solid var(--dim);
+            color: #e8e8f0; font-family: 'Rajdhani', sans-serif; font-size: 15px;
+            border-radius: 4px; outline: none; transition: all 0.3s;
+        }
+        .form-group input:focus {
+            border-color: var(--cyan);
+            box-shadow: 0 0 8px rgba(0,240,255,0.3), inset 0 0 8px rgba(0,240,255,0.05);
+        }
+        .form-group input::placeholder { color: #444; }
+        .login-btn {
+            width: 100%; padding: 13px;
+            background: transparent; color: var(--cyan);
+            border: 1px solid var(--cyan); border-radius: 4px;
+            font-family: 'Orbitron', monospace; font-size: 13px; letter-spacing: 3px;
+            cursor: pointer; text-transform: uppercase;
+            transition: all 0.3s; margin-top: 8px;
+        }
+        .login-btn:hover {
+            background: rgba(0,240,255,0.1);
+            box-shadow: var(--glow-cyan);
+        }
+        .login-btn:active { transform: scale(0.98); }
+        .msg-box {
+            padding: 10px 14px; border-radius: 4px; margin-bottom: 16px;
+            font-size: 13px; font-family: 'Rajdhani', sans-serif; font-weight: 600;
+        }
+        .msg-err {
+            background: rgba(255,0,68,0.1); border: 1px solid var(--red); color: var(--red);
+        }
+        .register-link {
+            text-align: center; margin-top: 20px; font-size: 13px; color: var(--dim);
+        }
+        .register-link a {
+            color: var(--magenta); text-decoration: none;
+            font-weight: 600; transition: all 0.3s;
+        }
+        .register-link a:hover { color: var(--pink); text-shadow: 0 0 8px var(--magenta); }
+        .admin-link { text-align: center; margin-top: 8px; }
+        .admin-link a { color: var(--dim); text-decoration: none; font-size: 12px; transition: all 0.3s; }
+        .admin-link a:hover { color: var(--yellow); }
+        @media (max-width: 480px) {
+            .term-body { padding: 24px 18px; }
+        }
+    </style>
+</head>
+<body>
+<div class="grid-bg"></div>
+<div class="scanline"></div>
+<div class="neon-circle nc1"></div>
+<div class="neon-circle nc2"></div>
+
+<div class="terminal-window">
+    <div class="term-header">
+        <div class="term-dot td1"></div>
+        <div class="term-dot td2"></div>
+        <div class="term-dot td3"></div>
+        <span class="term-title">// AUTH.SYS :: USER_LOGIN</span>
+    </div>
+    <div class="term-body">
+        <div class="term-line">
+            <span class="prompt">root@neon-blog:~$</span> ./auth --login<span class="cursor"></span>
+        </div>
+
+        <div class="msg-box msg-err" th:if="${msg != null}" th:text="${msg}"></div>
+
+        <form method="post" th:action="@{/blog/login}">
+            <div class="form-group">
+                <label>&#9654; username</label>
+                <input type="text" name="name" placeholder="输入用户名..." required>
+            </div>
+            <div class="form-group">
+                <label>&#9654; password</label>
+                <input type="password" name="pwd" placeholder="输入密码..." required>
+            </div>
+            <button type="submit" class="login-btn">
+                &rsaquo; ACCESS_GRID &lsaquo;
+            </button>
+        </form>
+
+        <div class="register-link">
+            <span>[ 新用户? </span><a th:href="@{/blog/register}">REGISTER_NEW_ID</a><span> ]</span>
+        </div>
+        <div class="admin-link">
+            <a th:href="@{/blog/adminlogin}">// admin terminal</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>// PROFILE :: 极简艺述</title>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg:#0a0a0f;--surface:#111122;--cyan:#00f0ff;--magenta:#d600ff;
+            --pink:#ff2d95;--green:#00ff88;--red:#ff0044;--text:#c8c8d0;--dim:#555566;
+            --glow-cyan:0 0 10px rgba(0,240,255,.5),0 0 30px rgba(0,240,255,.15);
+        }
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{background:var(--bg);font-family:'Rajdhani',sans-serif;color:var(--text);min-height:100vh;overflow-x:hidden;}
+        .grid-bg{position:fixed;inset:0;z-index:0;pointer-events:none;
+            background-image:linear-gradient(rgba(0,240,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(0,240,255,.025) 1px,transparent 1px);background-size:50px 50px;}
+        .scanline{position:fixed;inset:0;z-index:0;pointer-events:none;
+            background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.08) 2px,rgba(0,0,0,.08) 4px);}
+        .container{width:90%;max-width:800px;margin:0 auto;position:relative;z-index:1;}
+        .navbar{position:sticky;top:0;z-index:100;background:rgba(10,10,20,.85);backdrop-filter:blur(20px);border-bottom:1px solid rgba(0,240,255,.15);}
+        .nav-inner{display:flex;align-items:center;justify-content:space-between;height:64px;}
+        .logo{font-family:'Orbitron',monospace;font-size:20px;font-weight:700;color:var(--cyan);text-decoration:none;letter-spacing:3px;}
+        .logo span{color:var(--magenta);}
+        .nav-right{display:flex;align-items:center;gap:18px;}
+        .btn-neon{padding:8px 20px;border:1px solid var(--cyan);border-radius:4px;color:var(--cyan);text-decoration:none;font-family:'Orbitron',monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase;transition:all .3s;background:transparent;cursor:pointer;}
+        .btn-neon:hover{background:rgba(0,240,255,.1);box-shadow:var(--glow-cyan);}
+        .btn-neon-magenta{border-color:var(--magenta);color:var(--magenta);}
+        .btn-neon-magenta:hover{background:rgba(214,0,255,.1);box-shadow:0 0 10px rgba(214,0,255,.5),0 0 30px rgba(214,0,255,.15);}
+
+        .profile-card{background:var(--surface);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:36px;margin:32px 0;display:flex;gap:32px;align-items:flex-start;}
+        .profile-avatar-section{flex-shrink:0;text-align:center;}
+        .profile-avatar-section img{width:150px;height:150px;border-radius:50%;border:3px solid var(--magenta);object-fit:cover;box-shadow:0 0 20px rgba(214,0,255,.2);cursor:pointer;transition:all .3s;}
+        .profile-avatar-section img:hover{border-color:var(--cyan);box-shadow:0 0 30px rgba(0,240,255,.3);}
+        .profile-avatar-section .change-tip{font-size:11px;color:var(--dim);margin-top:8px;}
+        .profile-body{flex:1;}
+        .profile-header-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px;}
+        .profile-name{font-family:'Orbitron',monospace;font-size:22px;color:#fff;letter-spacing:2px;}
+        .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+        .info-item{padding:12px 16px;background:rgba(0,240,255,.03);border:1px solid rgba(255,255,255,.04);border-radius:6px;}
+        .info-item .ilabel{font-size:10px;font-family:'Orbitron',monospace;color:var(--cyan);letter-spacing:1px;margin-bottom:4px;}
+        .info-item .ivalue{font-size:15px;color:#e0e0e0;}
+        .hobby-section{margin-top:16px;padding:14px 16px;background:rgba(214,0,255,.03);border:1px solid rgba(214,0,255,.1);border-radius:6px;}
+        .hobby-section .hlabel{font-size:10px;font-family:'Orbitron',monospace;color:var(--magenta);letter-spacing:1px;margin-bottom:4px;}
+        .hobby-section .hval{font-size:14px;color:#e0e0e0;line-height:1.6;}
+
+        .modal-overlay{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;}
+        .modal-overlay.active{display:flex;}
+        .modal-box{background:var(--surface);border:1px solid var(--cyan);border-radius:12px;padding:28px;width:420px;max-width:94vw;max-height:90vh;overflow-y:auto;box-shadow:var(--glow-cyan);}
+        .modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;}
+        .modal-title{font-family:'Orbitron',monospace;font-size:15px;color:var(--cyan);letter-spacing:2px;}
+        .modal-close{background:none;border:none;color:var(--dim);font-size:18px;cursor:pointer;transition:color .2s;}
+        .modal-close:hover{color:var(--red);}
+        .form-group{margin-bottom:16px;}
+        .form-group label{display:block;font-family:'Orbitron',monospace;font-size:10px;letter-spacing:1px;color:var(--magenta);margin-bottom:4px;}
+        .form-group input,.form-group select,.form-group textarea{width:100%;padding:10px 14px;background:#0a0a15;border:1px solid var(--dim);color:#e8e8f0;font-family:'Rajdhani',sans-serif;font-size:14px;border-radius:6px;outline:none;transition:all .3s;}
+        .form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--cyan);box-shadow:0 0 8px rgba(0,240,255,.2);}
+        .form-group textarea{min-height:80px;resize:vertical;}
+        .modal-footer{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;}
+        .btn-cancel{padding:8px 20px;border:1px solid var(--dim);border-radius:4px;color:var(--dim);background:transparent;font-family:'Orbitron',monospace;font-size:10px;letter-spacing:1px;cursor:pointer;transition:all .3s;}
+        .btn-cancel:hover{border-color:var(--red);color:var(--red);}
+        .btn-save{padding:8px 20px;border:1px solid var(--green);border-radius:4px;color:var(--green);background:transparent;font-family:'Orbitron',monospace;font-size:10px;letter-spacing:1px;cursor:pointer;transition:all .3s;}
+        .btn-save:hover{background:rgba(0,255,136,.1);box-shadow:0 0 10px rgba(0,255,136,.4);}
+        .avatar-preview{text-align:center;margin:16px 0;}
+        .avatar-preview img{width:120px;height:120px;border-radius:50%;border:2px solid var(--magenta);object-fit:cover;}
+        .file-row{display:flex;align-items:center;gap:10px;margin:12px 0;}
+        .file-row .fname{font-size:12px;color:var(--dim);flex:1;}
+        .char-count{font-size:11px;color:var(--dim);text-align:right;margin-top:4px;}
+
+        .footer{border-top:1px solid rgba(0,240,255,.1);text-align:center;padding:28px 0;color:var(--dim);font-size:13px;margin-top:20px;}
+        @media(max-width:768px){.profile-card{flex-direction:column;align-items:center;text-align:center;}.info-grid{grid-template-columns:1fr;}}
+    </style>
+</head>
+<body>
+<div class="grid-bg"></div>
+<div class="scanline"></div>
+
+<nav class="navbar">
+    <div class="container nav-inner">
+        <a class="logo" th:href="@{/blog/index}">NEON<span>_BLOG</span></a>
+        <div class="nav-right">
+            <a class="btn-neon" th:href="@{/blog/index}"><i class="fa fa-home"></i> HOME</a>
+            <a class="btn-neon btn-neon-magenta" th:href="@{/index/myblog}"><i class="fa fa-book"></i> MY_BLOG</a>
+        </div>
+    </div>
+</nav>
+
+<main class="container">
+    <div class="profile-card">
+        <div class="profile-avatar-section" id="profileAvatar">
+            <img th:src="${session.user.images}" src="https://picsum.photos/150/150" alt="头像" id="mainAvatar">
+            <p class="change-tip">[ CLICK_TO_CHANGE ]</p>
+        </div>
+        <div class="profile-body">
+            <div class="profile-header-row">
+                <h2 class="profile-name" th:text="${session.user.name}">User</h2>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <span style="color: var(--dim); font-size: 12px;">ID:</span>
+                    <span style="color: var(--cyan); font-family: 'Orbitron', monospace; font-size: 14px; letter-spacing: 1px;" th:text="${session.user.accountId != null ? session.user.accountId : 'N/A'}">N/A</span>
+                    <button class="btn-neon" id="editAccountIdBtn" style="padding: 4px 8px; font-size: 9px;"><i class="fa fa-pencil"></i></button>
+                </div>
+                <button class="btn-neon-magenta btn-neon" id="editInfoBtn"><i class="fa fa-pencil"></i> EDIT</button>
+            </div>
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="ilabel">&#9654; PHONE</div>
+                    <div class="ivalue" th:text="${session.user.phone != null ? session.user.phone : 'N/A'}">N/A</div>
+                </div>
+                <div class="info-item">
+                    <div class="ilabel">&#9654; EMAIL</div>
+                    <div class="ivalue" th:text="${session.user.email != null ? session.user.email : 'N/A'}">N/A</div>
+                </div>
+                <div class="info-item">
+                    <div class="ilabel">&#9654; GENDER</div>
+                    <div class="ivalue" th:text="${session.user.sex != null ? session.user.sex : 'N/A'}">N/A</div>
+                </div>
+                <div class="info-item">
+                    <div class="ilabel">&#9654; ADDRESS</div>
+                    <div class="ivalue" th:text="${session.user.address != null ? session.user.address : 'N/A'}">N/A</div>
+                </div>
+            </div>
+            <div class="hobby-section">
+                <div class="hlabel">&#9654; HOBBIES</div>
+                <div class="hval" th:text="${session.user.hobby != null ? session.user.hobby : 'N/A'}">N/A</div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div class="modal-overlay" id="editProfileModal">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3 class="modal-title">// EDIT_PROFILE</h3>
+            <button class="modal-close" id="modalCloseBtn"><i class="fa fa-times"></i></button>
+        </div>
+        <form id="profileForm">
+            <input type="hidden" id="userId" th:value="${session.user.id}">
+            <div class="form-group">
+                <label>ACCOUNT_ID</label>
+                <input type="text" id="accountId" placeholder="输入账号ID..." maxlength="8" style="text-transform: uppercase;">
+                <div style="font-size: 11px; color: var(--dim); margin-top: 4px;">8位字符，用于好友搜索</div>
+            </div>
+            <div class="form-group">
+                <label>CALLSIGN</label>
+                <input type="text" id="name" placeholder="输入用户名..." required>
+            </div>
+            <div class="form-group">
+                <label>GENDER</label>
+                <select id="gender"><option value="男">男</option><option value="女">女</option><option value="保密">保密</option></select>
+            </div>
+            <div class="form-group">
+                <label>COMM_CHANNEL / 电话</label>
+                <input type="text" id="phone" placeholder="输入电话号码...">
+            </div>
+            <div class="form-group">
+                <label>EMAIL</label>
+                <input type="email" id="email" placeholder="输入邮箱...">
+            </div>
+            <div class="form-group">
+                <label>ADDRESS</label>
+                <input type="text" id="address" placeholder="输入地址...">
+            </div>
+            <div class="form-group">
+                <label>HOBBIES</label>
+                <textarea id="hobby" placeholder="输入爱好..." maxlength="100"></textarea>
+                <div class="char-count"><span id="charCount">0</span>/100</div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-cancel" id="cancelBtn">CANCEL</button>
+                <button type="submit" class="btn-save">SAVE</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="modal-overlay" id="avatarModal">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3 class="modal-title">// UPLOAD_AVATAR</h3>
+            <button class="modal-close" id="avatarModalCloseBtn"><i class="fa fa-times"></i></button>
+        </div>
+        <div class="avatar-preview">
+            <img src="https://picsum.photos/120/120" alt="预览" id="avatarPreviewImg">
+        </div>
+        <div class="file-row">
+            <input type="file" id="avatarFileInput" accept="image/jpg,image/jpeg,image/png,image/gif" style="display:none;">
+            <button type="button" class="btn-neon" id="fileSelectBtn"><i class="fa fa-upload"></i> SELECT_FILE</button>
+            <span class="fname" id="selectedFileName">未选择文件</span>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn-cancel" id="avatarCancelBtn">CANCEL</button>
+            <button type="button" class="btn-save" id="avatarSaveBtn">UPLOAD</button>
+        </div>
+    </div>
+</div>
+
+<footer class="footer"><div class="container"><p>&copy; 2026 NEON_BLOG // 数据永不眠，思想永流传</p></div></footer>
+<script src="/js/session-timeout.js"></script>
+<script>
+(function(){
+    var editBtn=document.getElementById('editInfoBtn');
+    var modal=document.getElementById('editProfileModal');
+    var closeBtn=document.getElementById('modalCloseBtn');
+    var cancelBtn=document.getElementById('cancelBtn');
+    var form=document.getElementById('profileForm');
+    var hobby=document.getElementById('hobby');
+    var charCount=document.getElementById('charCount');
+    var userId=document.getElementById('userId').value;
+
+    var pName=document.querySelector('.profile-name').textContent;
+    var iVals=document.querySelectorAll('.info-grid .ivalue');
+    var hVal=document.querySelector('.hobby-section .hval').textContent;
+
+    function openModal(){
+        var accountIdSpan=document.querySelector('.profile-header-row span[style*="font-family"]');
+        document.getElementById('accountId').value=accountIdSpan?accountIdSpan.textContent:'';
+        document.getElementById('name').value=pName==='N/A'?'':pName;
+        document.getElementById('phone').value=iVals[0].textContent==='N/A'?'':iVals[0].textContent;
+        document.getElementById('email').value=iVals[1].textContent==='N/A'?'':iVals[1].textContent;
+        document.getElementById('gender').value=iVals[2].textContent==='N/A'?'男':iVals[2].textContent;
+        document.getElementById('address').value=iVals[3].textContent==='N/A'?'':iVals[3].textContent;
+        document.getElementById('hobby').value=hVal==='N/A'?'':hVal;
+        charCount.textContent=hVal==='N/A'?0:hVal.length;
+        modal.classList.add('active');document.body.style.overflow='hidden';
+    }
+    function closeModal(){modal.classList.remove('active');document.body.style.overflow='';}
+    editBtn.addEventListener('click',openModal);
+    closeBtn.addEventListener('click',closeModal);
+    cancelBtn.addEventListener('click',closeModal);
+    modal.addEventListener('click',function(e){if(e.target===modal)closeModal();});
+    hobby.addEventListener('input',function(){charCount.textContent=this.value.length;});
+
+    form.addEventListener('submit',function(e){
+        e.preventDefault();
+        var accountId=document.getElementById('accountId').value.trim().toUpperCase();
+        if(accountId&&accountId.length!==8){alert('账号ID必须为8位字符');return;}
+        var data={
+            id:userId,
+            accountId:accountId,
+            name:document.getElementById('name').value.trim(),
+            sex:document.getElementById('gender').value,
+            phone:document.getElementById('phone').value.trim(),
+            email:document.getElementById('email').value.trim(),
+            address:document.getElementById('address').value.trim(),
+            hobby:document.getElementById('hobby').value.trim()
+        };
+        if(!data.name){alert('用户名不能为空');return;}
+        fetch('/update',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
+            .then(function(r){return r.json();})
+            .then(function(d){
+                if(d.code===200){
+                    alert(d.msg||'个人信息更新成功');
+                    document.querySelector('.profile-name').textContent=data.name||'N/A';
+                    if(accountId){
+                        document.querySelector('.profile-header-row span[style*="font-family"]').textContent=accountId;
+                    }
+                    iVals[0].textContent=data.phone||'N/A';
+                    iVals[1].textContent=data.email||'N/A';
+                    iVals[2].textContent=data.sex||'N/A';
+                    iVals[3].textContent=data.address||'N/A';
+                    document.querySelector('.hobby-section .hval').textContent=data.hobby||'N/A';
+                    pName=data.name;hVal=data.hobby||'N/A';
+                    closeModal();
+                }else{alert(data.msg||'更新失败');}
+            }).catch(function(err){console.error(err);alert('系统异常');});
+    });
+
+    var profileAvatar=document.getElementById('profileAvatar');
+    var avatarModal=document.getElementById('avatarModal');
+    var avatarClose=document.getElementById('avatarModalCloseBtn');
+    var avatarCancel=document.getElementById('avatarCancelBtn');
+    var avatarSave=document.getElementById('avatarSaveBtn');
+    var fileInput=document.getElementById('avatarFileInput');
+    var fileBtn=document.getElementById('fileSelectBtn');
+    var fileName=document.getElementById('selectedFileName');
+    var preview=document.getElementById('avatarPreviewImg');
+    var mainAvatar=document.getElementById('mainAvatar');
+    var selectedFile=null;
+
+    function openAvatarModal(){
+        preview.src=mainAvatar.src;fileInput.value='';fileName.textContent='未选择文件';selectedFile=null;
+        avatarModal.classList.add('active');document.body.style.overflow='hidden';
+    }
+    function closeAvatarModal(){avatarModal.classList.remove('active');document.body.style.overflow='';}
+    profileAvatar.addEventListener('click',openAvatarModal);
+    avatarClose.addEventListener('click',closeAvatarModal);
+    avatarCancel.addEventListener('click',closeAvatarModal);
+    avatarModal.addEventListener('click',function(e){if(e.target===avatarModal)closeAvatarModal();});
+    fileBtn.addEventListener('click',function(){fileInput.click();});
+    fileInput.addEventListener('change',function(){
+        if(this.files&&this.files[0]){
+            selectedFile=this.files[0];
+            fileName.textContent=selectedFile.name;
+            var reader=new FileReader();
+            reader.onload=function(e){preview.src=e.target.result;};
+            reader.readAsDataURL(selectedFile);
+        }
+    });
+    avatarSave.addEventListener('click',function(){
+        if(!selectedFile){alert('请选择图片');return;}
+        var fd=new FormData();fd.append('file',selectedFile);fd.append('userId',userId);
+        fetch('/upload/avatar',{method:'POST',body:fd})
+            .then(function(r){return r.json();})
+            .then(function(d){
+                if(d.code===200){
+                    mainAvatar.src=d.data+'?t='+Date.now();
+                    preview.src=mainAvatar.src;
+                    closeAvatarModal();
+                }else{alert(d.msg||'上传失败');}
+            }).catch(function(err){console.error(err);alert('上传异常');});
+    });
+})();
+</script>
+<script src="/js/chat-widget.js"></script>
+</body>
+</html>

@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>// NEON_GRID :: 极简艺述</title>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* ═══════════════════════════════════════
+           NEON_GRID v2.0 — CYBERPUNK THEME
+           ═══════════════════════════════════════ */
+        :root {
+            --bg: #0a0a0f;
+            --bg2: #0e0e1a;
+            --surface: #12121f;
+            --surface-hover: #1a1a2e;
+            --cyan: #00f0ff;
+            --magenta: #d600ff;
+            --pink: #ff2d95;
+            --yellow: #ffe600;
+            --green: #00ff88;
+            --red: #ff0044;
+            --orange: #ff6600;
+            --text: #c8c8d0;
+            --text-bright: #e8e8f0;
+            --dim: #555566;
+            --dim2: #3a3a4a;
+            --glow-cyan: 0 0 7px rgba(0,240,255,0.5), 0 0 25px rgba(0,240,255,0.15);
+            --glow-magenta: 0 0 7px rgba(214,0,255,0.5), 0 0 25px rgba(214,0,255,0.15);
+            --glow-pink: 0 0 7px rgba(255,45,149,0.5), 0 0 20px rgba(255,45,149,0.12);
+            --border-cyan: 1px solid rgba(0,240,255,0.15);
+            --border-magenta: 1px solid rgba(214,0,255,0.15);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: var(--dim2); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--cyan); }
+
+        body {
+            background: var(--bg);
+            font-family: 'Rajdhani', sans-serif;
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ── Background layers ── */
+        .grid-bg {
+            position: fixed; inset: 0; z-index: 0; pointer-events: none;
+            background-image:
+                linear-gradient(rgba(0,240,255,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,240,255,0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+        }
+        .scanline {
+            position: fixed; inset: 0; z-index: 1; pointer-events: none;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent, transparent 2px,
+                rgba(0,0,0,0.07) 2px, rgba(0,0,0,0.07) 4px
+            );
+        }
+        .neon-circle {
+            position: fixed; border-radius: 50%; filter: blur(120px); z-index: 0; pointer-events: none;
+        }
+        .nc1 { width: 600px; height: 600px; background: rgba(0,240,255,0.04); top: -300px; right: -200px; }
+        .nc2 { width: 500px; height: 500px; background: rgba(214,0,255,0.03); bottom: -250px; left: -200px; }
+        .nc3 { width: 400px; height: 400px; background: rgba(255,45,149,0.02); top: 40%; left: 50%; }
+
+        .container { width: 90%; max-width: 1200px; margin: 0 auto; position: relative; z-index: 2; }
+
+        /* ── Navbar ── */
+        .navbar {
+            position: sticky; top: 0; z-index: 100;
+            background: rgba(10,10,20,0.88);
+            backdrop-filter: blur(24px);
+            border-bottom: var(--border-cyan);
+            box-shadow: 0 2px 30px rgba(0,240,255,0.06);
+        }
+        .navbar::after {
+            content: '';
+            position: absolute; bottom: -1px; left: 0; right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--cyan), var(--magenta), transparent);
+            opacity: 0.4;
+        }
+        .nav-inner {
+            display: flex; align-items: center; justify-content: space-between;
+            height: 64px;
+        }
+        .logo {
+            font-family: 'Orbitron', monospace;
+            font-size: 20px; font-weight: 700;
+            color: var(--cyan); text-decoration: none;
+            letter-spacing: 3px;
+            text-shadow: 0 0 10px rgba(0,240,255,0.3);
+        }
+        .logo span { color: var(--magenta); text-shadow: 0 0 10px rgba(214,0,255,0.3); }
+        .nav-right { display: flex; align-items: center; gap: 14px; }
+
+        .btn-neon {
+            padding: 7px 18px;
+            border: 1px solid var(--cyan);
+            border-radius: 3px;
+            color: var(--cyan);
+            text-decoration: none;
+            font-family: 'Orbitron', monospace;
+            font-size: 10px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            transition: all 0.3s;
+            background: transparent;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-neon::before {
+            content: '';
+            position: absolute; inset: 0;
+            background: rgba(0,240,255,0.08);
+            transform: translateY(100%);
+            transition: transform 0.3s;
+        }
+        .btn-neon:hover::before { transform: translateY(0); }
+        .btn-neon:hover {
+            box-shadow: var(--glow-cyan);
+        }
+        .btn-neon-magenta {
+            border-color: var(--magenta);
+            color: var(--magenta);
+        }
+        .btn-neon-magenta::before { background: rgba(214,0,255,0.08); }
+        .btn-neon-magenta:hover { box-shadow: var(--glow-magenta); }
+
+        .avatar-wrap { position: relative; cursor: pointer; }
+        .avatar-wrap img {
+            width: 38px; height: 38px; border-radius: 50%;
+            border: 2px solid var(--cyan);
+            object-fit: cover;
+            box-shadow: 0 0 8px rgba(0,240,255,0.2);
+        }
+        .avatar-dd {
+            position: absolute; right: 0; top: 50px; width: 210px;
+            background: rgba(12,12,22,0.96);
+            border: 1px solid rgba(0,240,255,0.2);
+            border-radius: 8px; padding: 16px;
+            opacity: 0; visibility: hidden;
+            transform: translateY(8px);
+            transition: all 0.25s ease;
+            box-shadow: 0 8px 40px rgba(0,0,0,0.7);
+            backdrop-filter: blur(12px);
+        }
+        .avatar-wrap:hover .avatar-dd { opacity: 1; visibility: visible; transform: translateY(0); }
+        .avatar-dd img {
+            width: 54px; height: 54px; border-radius: 50%;
+            border: 2px solid var(--magenta);
+            margin-bottom: 8px;
+        }
+        .avatar-dd .uname { font-weight: 600; color: var(--text-bright); font-size: 15px; }
+        .avatar-dd .umail { font-size: 12px; color: var(--dim); margin-bottom: 10px; }
+        .avatar-dd a {
+            display: block; padding: 6px 0; color: var(--text);
+            text-decoration: none; font-size: 13px;
+            transition: color 0.2s;
+            border-top: 1px solid rgba(255,255,255,0.04);
+        }
+        .avatar-dd a:hover { color: var(--cyan); }
+        .avatar-dd a.logout-link { color: var(--red); }
+
+        /* ── Carousel ── */
+        .carousel-section {
+            margin: 28px 0;
+            border-radius: 10px;
+            overflow: hidden;
+            border: var(--border-cyan);
+            box-shadow: 0 4px 40px rgba(0,0,0,0.5);
+            position: relative;
+        }
+        .carousel-section::before {
+            content: '';
+            position: absolute; inset: 0;
+            border-radius: 10px;
+            padding: 1px;
+            background: linear-gradient(135deg, rgba(0,240,255,0.2), transparent, rgba(214,0,255,0.2));
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+            z-index: 2;
+        }
+        .carousel-container { position: relative; }
+        .carousel-slide {
+            width: 100%; height: 380px; position: relative; display: none;
+        }
+        .carousel-slide.active { display: block; }
+        .carousel-slide img {
+            width: 100%; height: 100%; object-fit: cover;
+            filter: brightness(0.5) saturate(1.4) contrast(1.1);
+        }
+        .carousel-slide::after {
+            content: '';
+            position: absolute; inset: 0;
+            background: linear-gradient(90deg, rgba(10,10,15,0.6) 0%, transparent 40%, transparent 60%, rgba(10,10,15,0.6) 100%);
+            pointer-events: none;
+        }
+        .carousel-caption {
+            position: absolute; bottom: 0; left: 0; right: 0;
+            background: linear-gradient(transparent, rgba(0,0,0,0.9));
+            color: #fff; padding: 40px 30px 26px; z-index: 3;
+        }
+        .carousel-caption h3 {
+            font-size: 24px; font-family: 'Orbitron', monospace;
+            margin-bottom: 6px; letter-spacing: 1px;
+            text-shadow: 0 0 12px rgba(0,240,255,0.3);
+        }
+        .carousel-caption p { font-size: 14px; opacity: 0.8; }
+        .carousel-controls {
+            position: absolute; top: 50%; left: 0; right: 0;
+            transform: translateY(-50%);
+            display: flex; justify-content: space-between;
+            padding: 0 14px; z-index: 4;
+        }
+        .carousel-prev, .carousel-next {
+            width: 42px; height: 42px; border-radius: 50%;
+            border: 1px solid rgba(255,255,255,0.3);
+            background: rgba(0,0,0,0.5);
+            color: #fff; font-size: 20px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: all 0.3s; backdrop-filter: blur(4px);
+        }
+        .carousel-prev:hover, .carousel-next:hover {
+            background: rgba(0,240,255,0.15);
+            border-color: var(--cyan);
+            box-shadow: var(--glow-cyan);
+        }
+        .carousel-indicators {
+            position: absolute; bottom: 12px; left: 50%;
+            transform: translateX(-50%);
+            display: flex; gap: 8px; z-index: 5;
+        }
+        .carousel-indicators button {
+            width: 10px; height: 10px; border-radius: 50%;
+            border: 1px solid rgba(255,255,255,0.4);
+            background: transparent; cursor: pointer;
+            padding: 0; transition: all 0.3s;
+        }
+        .carousel-indicators button.active {
+            background: var(--cyan);
+            border-color: var(--cyan);
+            box-shadow: 0 0 8px var(--cyan);
+        }
+
+        /* ── Content layout ── */
+        .content-layout {
+            display: grid;
+            grid-template-columns: 1fr 280px;
+            gap: 28px;
+            margin: 32px 0;
+            align-items: start;
+        }
+        .section-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 15px; letter-spacing: 2px;
+            color: var(--cyan); margin-bottom: 18px;
+            padding-bottom: 10px;
+            border-bottom: var(--border-cyan);
+            display: flex; align-items: center; gap: 10px;
+        }
+        .section-title::before {
+            content: '';
+            display: inline-block;
+            width: 8px; height: 8px;
+            background: var(--cyan);
+            box-shadow: 0 0 8px var(--cyan);
+            animation: pulse-dot 1.5s ease-in-out infinite;
+        }
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        /* ═══════════════════════════════════════
+           BLOG CARD GRID — THE CORE FIX
+           ═══════════════════════════════════════ */
+        .blog-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .blog-card {
+            background: var(--surface);
+            border: 1px solid rgba(255,255,255,0.04);
+            border-radius: 10px;
+            overflow: hidden;
+            transition: all 0.35s ease;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.3);
+        }
+        .blog-card::before {
+            content: '';
+            position: absolute; top: 0; left: 0; right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--cyan), var(--magenta));
+            opacity: 0;
+            transition: opacity 0.35s;
+            z-index: 2;
+        }
+        .blog-card:hover::before { opacity: 1; }
+        .blog-card:hover {
+            border-color: rgba(0,240,255,0.15);
+            transform: translateY(-4px);
+            box-shadow:
+                0 8px 30px rgba(0,0,0,0.4),
+                0 0 20px rgba(0,240,255,0.04);
+        }
+
+        /* Card image area with fixed aspect ratio */
+        .blog-card-img {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            overflow: hidden;
+            flex-shrink: 0;
+            background: var(--bg2);
+        }
+        .blog-card-img img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease, filter 0.5s ease;
+            filter: saturate(1.1) brightness(0.85);
+        }
+        .blog-card:hover .blog-card-img img {
+            transform: scale(1.05);
+            filter: saturate(1.4) brightness(1.0);
+        }
+        /* Cyberpunk overlay on image */
+        .blog-card-img::after {
+            content: '';
+            position: absolute; inset: 0;
+            background: linear-gradient(
+                180deg,
+                rgba(0,0,0,0.1) 0%,
+                rgba(0,0,0,0.4) 100%
+            );
+            pointer-events: none;
+            z-index: 1;
+        }
+        /* Top-left corner neon accent */
+        .blog-card-img .img-accent {
+            position: absolute; top: 8px; left: 8px;
+            z-index: 2;
+            padding: 3px 10px;
+            background: rgba(0,0,0,0.7);
+            border: 1px solid var(--cyan);
+            border-radius: 3px;
+            font-family: 'Orbitron', monospace;
+            font-size: 9px;
+            letter-spacing: 1px;
+            color: var(--cyan);
+            backdrop-filter: blur(4px);
+        }
+
+        /* Card body — flexbox column to push link to bottom */
+        .blog-card-body {
+            padding: 16px 18px 18px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            gap: 6px;
+        }
+        .blog-card-body h4 {
+            font-size: 17px;
+            line-height: 1.3;
+            margin-bottom: 2px;
+        }
+        .blog-card-body h4 a {
+            color: var(--text-bright);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        .blog-card-body h4 a:hover {
+            color: var(--cyan);
+            text-shadow: 0 0 8px rgba(0,240,255,0.3);
+        }
+
+        /* Meta row */
+        .blog-card-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-size: 11px;
+            color: var(--dim);
+            margin-bottom: 2px;
+        }
+        .blog-card-meta span {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+        .blog-card-meta i {
+            color: var(--magenta);
+            font-size: 10px;
+        }
+        .blog-card-meta .tag-badge {
+            display: inline-block;
+            padding: 1px 8px;
+            border: 1px solid rgba(214,0,255,0.2);
+            border-radius: 3px;
+            font-size: 10px;
+            color: var(--magenta);
+            background: rgba(214,0,255,0.06);
+        }
+
+        /* Excerpt — truncated to keep cards uniform */
+        .blog-card-excerpt {
+            font-size: 13px;
+            color: var(--dim);
+            line-height: 1.55;
+            flex: 1;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            min-height: 0;
+        }
+
+        /* Read more link at bottom */
+        .blog-card-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--cyan);
+            text-decoration: none;
+            font-family: 'Orbitron', monospace;
+            font-size: 10px;
+            letter-spacing: 1.5px;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid rgba(0,240,255,0.08);
+            transition: all 0.25s;
+        }
+        .blog-card-link::before {
+            content: '▸';
+            font-size: 12px;
+        }
+        .blog-card-link:hover {
+            color: var(--text-bright);
+            text-shadow: 0 0 8px var(--cyan);
+            gap: 10px;
+        }
+
+        /* ── Sidebar ── */
+        .sidebar-widget {
+            background: var(--surface);
+            border: 1px solid rgba(255,255,255,0.04);
+            border-radius: 10px;
+            padding: 18px 20px;
+            margin-bottom: 18px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        .sidebar-widget h4 {
+            font-family: 'Orbitron', monospace;
+            font-size: 12px; letter-spacing: 2px;
+            color: var(--magenta);
+            margin-bottom: 14px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(214,0,255,0.1);
+        }
+        .tag-cloud { display: flex; flex-wrap: wrap; gap: 6px; }
+        .tag-cloud a {
+            padding: 4px 11px;
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 3px;
+            color: var(--dim);
+            text-decoration: none;
+            font-size: 11px;
+            transition: all 0.2s;
+        }
+        .tag-cloud a:hover {
+            border-color: var(--cyan);
+            color: var(--cyan);
+            box-shadow: 0 0 6px rgba(0,240,255,0.15);
+        }
+        .author-item {
+            display: flex; align-items: center; gap: 10px;
+            margin-bottom: 10px;
+            padding: 8px;
+            border-radius: 6px;
+            transition: background 0.2s;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+        }
+        .author-item:hover { background: rgba(0,240,255,0.03); }
+        .author-item img {
+            width: 34px; height: 34px; border-radius: 50%;
+            border: 1px solid var(--magenta);
+            object-fit: cover;
+        }
+        .author-item .aname { color: var(--text-bright); font-size: 14px; font-weight: 600; }
+        .author-item .adesc { color: var(--dim); font-size: 11px; }
+
+        /* ── Footer ── */
+        .footer {
+            border-top: 1px solid rgba(0,240,255,0.06);
+            text-align: center;
+            padding: 28px 0;
+            color: var(--dim);
+            font-size: 13px;
+            margin-top: 20px;
+            position: relative;
+        }
+        .footer::before {
+            content: '';
+            position: absolute; top: -1px; left: 20%; right: 20%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+            opacity: 0.3;
+        }
+
+        /* ── Empty state ── */
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--dim);
+            font-size: 14px;
+            border: 1px dashed rgba(255,255,255,0.06);
+            border-radius: 8px;
+            background: rgba(0,0,0,0.2);
+        }
+        .empty-state .glitch-icon {
+            font-size: 36px;
+            display: block;
+            margin-bottom: 12px;
+            opacity: 0.3;
+        }
+
+        /* ── Responsive ── */
+        @media (max-width: 1024px) {
+            .content-layout {
+                grid-template-columns: 1fr 240px;
+                gap: 20px;
+            }
+        }
+        @media (max-width: 900px) {
+            .blog-list {
+                grid-template-columns: 1fr;
+            }
+            .content-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+        @media (max-width: 768px) {
+            .carousel-slide { height: 220px; }
+            .carousel-caption h3 { font-size: 18px; }
+            .carousel-caption p { font-size: 12px; }
+            .nav-inner {
+                flex-wrap: wrap; height: auto;
+                padding: 10px 0; gap: 8px;
+            }
+            .btn-neon { padding: 5px 12px; font-size: 9px; letter-spacing: 1px; }
+            .blog-card-meta { font-size: 10px; gap: 6px; }
+            .blog-card-body h4 { font-size: 15px; }
+        }
+        @media (max-width: 480px) {
+            .container { width: 94%; }
+            .blog-card-body { padding: 14px 14px 16px; }
+        }
+    </style>
+</head>
+<body>
+<div class="grid-bg"></div>
+<div class="scanline"></div>
+<div class="neon-circle nc1"></div>
+<div class="neon-circle nc2"></div>
+<div class="neon-circle nc3"></div>
+
+<!-- ═══ NAVBAR ═══ -->
+<nav class="navbar">
+    <div class="container nav-inner">
+        <a class="logo" th:href="@{/blog/index}">NEON<span>_BLOG</span></a>
+        <div class="nav-right">
+            <a class="btn-neon" th:href="@{/index/edit}"><i class="fa fa-plus"></i> WRITE</a>
+            <a class="btn-neon btn-neon-magenta" th:href="@{/index/myblog}"><i class="fa fa-book"></i> MY_BLOG</a>
+            <div class="avatar-wrap">
+                <img th:src="${session.user.images}" src="https://picsum.photos/40/40" alt="avatar">
+                <div class="avatar-dd">
+                    <img th:src="${session.user.images}" src="https://picsum.photos/80/80" alt="avatar">
+                    <p class="uname" th:text="${session.user.name}">User</p>
+                    <p class="umail" th:text="${session.user.email != null ? session.user.email : '未设置'}">email</p>
+                    <a th:href="@{/index/information}"><i class="fa fa-cog"></i> 个人信息</a>
+                    <a th:href="@{/index/resetpass}"><i class="fa fa-key"></i> 修改密码</a>
+                    <a class="logout-link" th:href="@{/blog/logout}"><i class="fa fa-power-off"></i> DISCONNECT</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- ═══ MAIN CONTENT ═══ -->
+<main class="container">
+
+    <!-- ── Carousel ── -->
+    <section class="carousel-section" th:if="${latestBlogs != null && !latestBlogs.isEmpty()}">
+        <div class="carousel-container">
+            <div th:each="b, iterStat : ${latestBlogs}"
+                 th:class="${iterStat.index == 0} ? 'carousel-slide active' : 'carousel-slide'">
+                <img th:src="${b.listCoverUrl != null ? b.listCoverUrl : 'https://picsum.photos/1200/400?random=' + b.blogId}"
+                     th:alt="${b.blogTitle}">
+                <div class="carousel-caption">
+                    <h3 th:text="${b.blogTitle}">标题</h3>
+                    <p th:text="${(b.contentPreview != null && !b.contentPreview.isEmpty()) ? b.contentPreview : '来自站内博主的最新分享'}">摘要</p>
+                </div>
+            </div>
+            <div class="carousel-indicators">
+                <button th:each="b, iterStat : ${latestBlogs}"
+                        th:class="${iterStat.index == 0} ? 'active' : ''"
+                        th:attr="data-index=${iterStat.index}"></button>
+            </div>
+            <div class="carousel-controls">
+                <button class="carousel-prev"><i class="fa fa-angle-left"></i></button>
+                <button class="carousel-next"><i class="fa fa-angle-right"></i></button>
+            </div>
+        </div>
+    </section>
+    <section class="carousel-section" th:if="${latestBlogs == null || latestBlogs.isEmpty()}">
+        <div class="carousel-container">
+            <div class="carousel-slide active">
+                <img src="https://picsum.photos/1200/400?random=1" alt="轮播图">
+                <div class="carousel-caption">
+                    <h3>WELCOME TO THE NEON GRID</h3>
+                    <p>数据流中藏着思想的火花 — 发布你的第一篇文章</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ── Blog Grid + Sidebar ── -->
+    <div class="content-layout">
+        <section>
+            <h3 class="section-title">LATEST_STREAMS</h3>
+
+            <div th:if="${latestBlogs == null || latestBlogs.isEmpty()}" class="empty-state">
+                <span class="glitch-icon">⍟</span>
+                NO_DATA :: 点击右上角 <strong style="color:var(--cyan)">WRITE</strong> 发布第一篇博文...
+            </div>
+
+            <div class="blog-list">
+                <div class="blog-card" th:each="b : ${latestBlogs}">
+                    <div class="blog-card-img">
+                        <span class="img-accent">// STREAM</span>
+                        <img th:src="${b.listCoverUrl != null ? b.listCoverUrl : 'https://picsum.photos/600/340?random=' + b.blogId}"
+                             th:alt="${b.blogTitle}">
+                    </div>
+                    <div class="blog-card-body">
+                        <h4><a th:href="@{/index/blog/read(id=${b.blogId})}" th:text="${b.blogTitle}">标题</a></h4>
+                        <div class="blog-card-meta">
+                            <span th:if="${b.blogTags != null && !b.blogTags.isEmpty()}">
+                                <i class="fa fa-tag"></i>
+                                <span class="tag-badge" th:text="${b.blogTags}">标签</span>
+                            </span>
+                            <span><i class="fa fa-user-circle"></i> <span th:text="${b.bloggerName}">作者</span></span>
+                            <span><i class="fa fa-hashtag"></i> #<span th:text="${b.blogId}">00</span></span>
+                        </div>
+                        <p class="blog-card-excerpt" th:text="${b.contentPreview != null ? b.contentPreview : ''}">摘要</p>
+                        <a class="blog-card-link" th:href="@{/index/blog/read(id=${b.blogId})}">
+                            READ_MORE
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <aside>
+            <div class="sidebar-widget">
+                <h4>// CATEGORIES</h4>
+                <div class="tag-cloud">
+                    <a href="#"># 前端艺术</a>
+                    <a href="#"># 极简设计</a>
+                    <a href="#"># 创意写作</a>
+                    <a href="#"># 数字艺术</a>
+                    <a href="#"># 生活美学</a>
+                    <a href="#"># AI探索</a>
+                    <a href="#"># 赛博朋克</a>
+                </div>
+            </div>
+            <div class="sidebar-widget">
+                <h4>// TOP_RUNNERS</h4>
+                <a class="author-item" th:each="tu : ${topUsers}"
+                   th:if="${topUsers != null && !topUsers.isEmpty()}"
+                   th:href="@{/index/user/profile(name=${tu.name})}">
+                    <img th:src="${tu.images != null && !tu.images.isEmpty() ? tu.images : 'https://picsum.photos/36/36?random=4'}"
+                         th:alt="${tu.name}">
+                    <div>
+                        <p class="aname" th:text="${tu.name}">作者</p>
+                        <p class="adesc">
+                            <span th:text="${tu.blogCount}">0</span> 篇文章
+                        </p>
+                    </div>
+                </a>
+                <div th:if="${topUsers == null || topUsers.isEmpty()}"
+                     class="empty-state" style="padding:20px 10px;font-size:12px;grid-column:auto;border:none;background:none;">
+                    <span class="glitch-icon" style="font-size:24px;">⍟</span>
+                    <span>暂无创作者</span>
+                </div>
+            </div>
+        </aside>
+    </div>
+</main>
+
+<!-- ═══ FOOTER ═══ -->
+<footer class="footer">
+    <div class="container">
+        <p>&copy; 2026 NEON_BLOG // 数据永不眠，思想永流传</p>
+    </div>
+</footer>
+
+<script src="/js/session-timeout.js"></script>
+<script>
+(function(){
+    var container = document.querySelector('.carousel-container');
+    if (!container) return;
+    var slides = container.querySelectorAll('.carousel-slide');
+    var dots = container.querySelectorAll('.carousel-indicators button');
+    var prevBtn = container.querySelector('.carousel-prev');
+    var nextBtn = container.querySelector('.carousel-next');
+    if (!slides.length) return;
+    var idx = 0, timer = null, T = 4000;
+    function show(i) {
+        if (i<0) i=slides.length-1; if (i>=slides.length) i=0; idx=i;
+        slides.forEach(function(s){s.classList.remove('active');});
+        dots.forEach(function(d){d.classList.remove('active');});
+        slides[idx].classList.add('active');
+        if (dots[idx]) dots[idx].classList.add('active');
+    }
+    function nxt(){show(idx+1);}
+    function prv(){show(idx-1);}
+    function start(){stop(); timer=setInterval(nxt,T);}
+    function stop(){if(timer){clearInterval(timer);timer=null;}}
+    if(prevBtn)prevBtn.addEventListener('click',function(){prv();start();});
+    if(nextBtn)nextBtn.addEventListener('click',function(){nxt();start();});
+    dots.forEach(function(d){d.addEventListener('click',function(){show(parseInt(this.getAttribute('data-index')));start();});});
+    container.addEventListener('mouseenter',stop);
+    container.addEventListener('mouseleave',start);
+    if(slides.length>1)start();
+})();
+</script>
+<script src="/js/chat-widget.js"></script>
+</body>
+</html>
